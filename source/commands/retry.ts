@@ -10,7 +10,7 @@ import {isAutoDiagnosticsMessage} from '@/hooks/chat-handler/conversation/auto-d
 import {isTurnRecoveryNotice} from '@/hooks/chat-handler/utils/headless-retry-guards';
 import {isEvidenceRejectionMessage} from '@/services/completion-ledger';
 import type {Message, StatefulCommand} from '@/types/index';
-import {stripTurnContext} from '@/utils/turn-context';
+import {stripHookContext, stripTurnContext} from '@/utils/turn-context';
 
 interface RetryArgs {
 	model?: string;
@@ -133,7 +133,17 @@ export const retryCommand: StatefulCommand = {
 			}
 		}
 
-		await context.submitChatMessage(target.text, target.text, {
+		// The stored message carries last turn's context block (#1574). Re-submit
+		// only what the user typed: handleChatMessage builds a fresh block for
+		// this turn, so passing the stored text would wrap one block inside
+		// another and — worse — match skills and recall memories against a query
+		// containing the previous turn's own recalled context.
+		// A leading <hook-context> block is the previous turn's hook output; the
+		// gate adds a fresh one, and the hook must only see the user's own text.
+		const retryText = stripTurnContext(
+			stripHookContext(target.text),
+		);
+		await context.submitChatMessage(retryText, retryText, {
 			images: target.images,
 			replaceFrom: target.index,
 		});
