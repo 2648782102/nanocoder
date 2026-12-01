@@ -144,14 +144,26 @@ function createCommandContext(
 		switchModel: options.onSwitchModel,
 		switchMode: options.onSwitchMode,
 		onApiCallComplete: options.onApiCallComplete,
-		submitChatMessage: (message, displayValue, submission) =>
-			options.onHandleChatMessage(
-				message,
-				displayValue,
+		// Whatever a command sends here becomes a user turn the model receives
+		// (/retry's past prompt, the name in a `/... create` design prompt), so
+		// it passes user-prompt-submit like a typed prompt.
+		submitChatMessage: async (message, displayValue, submission) => {
+			const prompt = options.gateExpandedPrompt
+				? await options.gateExpandedPrompt(message)
+				: message;
+			if (prompt === null) {
+				// Blocked: the gate already showed the denial and ended the turn.
+				return;
+			}
+			// Hook context rides with the model's copy only.
+			await options.onHandleChatMessage(
+				prompt,
+				prompt === message ? displayValue : (displayValue ?? message),
 				submission?.images,
 				undefined,
 				submission?.replaceFrom,
-			),
+			);
+		},
 	};
 }
 
