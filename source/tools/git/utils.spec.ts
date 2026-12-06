@@ -874,6 +874,7 @@ test.serial('isRebaseInProgress returns true while paused and false after rebase
 	} finally {
 		rmSync(repoDir, {recursive: true, force: true});
 	}
+});
 
 test('parseGitStatus handles -z NUL-delimited output with spaces, non-ASCII, and renames', t => {
 	const raw = [
