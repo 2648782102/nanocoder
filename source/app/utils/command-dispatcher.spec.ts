@@ -307,7 +307,9 @@ test.serial('a built-in submission without a gate is passed through unchanged', 
 		}),
 	);
 	await lastContext?.submitChatMessage('plain', 'shown');
-	t.deepEqual(sent, ['plain', 'shown']);
+	// `onHandleChatMessage` gained the image and replace-from arguments on
+	// main; a submission with neither still passes through undefined for both.
+	t.deepEqual(sent, ['plain', 'shown', undefined, undefined, undefined]);
 });
 
 test.serial('a project command named like a stateful built-in still wins', async t => {

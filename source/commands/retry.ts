@@ -140,9 +140,7 @@ export const retryCommand: StatefulCommand = {
 		// containing the previous turn's own recalled context.
 		// A leading <hook-context> block is the previous turn's hook output; the
 		// gate adds a fresh one, and the hook must only see the user's own text.
-		const retryText = stripTurnContext(
-			stripHookContext(target.text),
-		);
+		const retryText = stripTurnContext(stripHookContext(target.text));
 		await context.submitChatMessage(retryText, retryText, {
 			images: target.images,
 			replaceFrom: target.index,
